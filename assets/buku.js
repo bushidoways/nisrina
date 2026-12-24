@@ -1,4 +1,6 @@
-const BLOG = 'https://rinanisfatina.blogspot.com';
+// Dicoba berurutan. Setelah blognya pakai domain sendiri, alamat blogspot mengalihkan ke sana dan kadang ditolak browser,
+// jadi alamat barunya menjadi cadangan.
+const BLOG = ['https://rinanisfatina.blogspot.com', 'https://blog.nisrina.web.id'];
 
 const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
 const akar = document.documentElement, tenang = matchMedia('(prefers-reduced-motion: reduce)');
@@ -131,10 +133,14 @@ function lembarBlog(post) {
   }
   dispatchEvent(new Event('lembar-baru'));
 }
+let terisi = false;
+// Zona waktu blognya masih waktu Amerika, jadi tanggalnya dihitung ulang ke WIB.
+const hariWIB = t => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
 function dariBlog(data) {
+  terisi = true;
   const post = (data?.feed?.entry || []).map(e => ({
-    judul: e.title.$t || 'Tanpa judul', tanggal: e.published.$t.slice(0, 10), label: (e.category || []).map(c => c.term.toLowerCase()),
-    alamat: (e.link.find(l => l.rel === 'alternate')?.href || BLOG).replace(/^http:/, 'https:'), ...urai(e.content?.$t || e.summary?.$t || ''),
+    judul: e.title.$t || 'Tanpa judul', tanggal: hariWIB(e.published.$t), label: (e.category || []).map(c => c.term.toLowerCase()),
+    alamat: (e.link.find(l => l.rel === 'alternate')?.href || BLOG[0]).replace(/^http:/, 'https:'), ...urai(e.content?.$t || e.summary?.$t || ''),
   })).filter(p => p.alamat.startsWith('https://') && (p.gambar.length || p.baris.some(Boolean)));
   if (!post.length) return;
   const per = { puisi: [], tulisan: [], karya: [] }; post.forEach(p => per[jenis(p)].push(p));
@@ -145,7 +151,13 @@ function dariBlog(data) {
   lembarBlog(per.karya);
   daftarBagian(); ukur(); gulir();
 }
-document.head.append(buat('script', { src: BLOG + '/feeds/posts/default?alt=json-in-script&callback=dariBlog&max-results=150', async: true }));
+function ambil([asal, ...sisa]) {
+  if (!asal) return;
+  const s = buat('script', { async: true, src: asal + '/feeds/posts/default?alt=json-in-script&callback=dariBlog&max-results=150' });
+  s.onerror = () => ambil(sisa); s.onload = () => { if (!terisi) ambil(sisa); };
+  document.head.append(s);
+}
+ambil(BLOG);
 
 /* ---------- mulai ---------- */
 $$('[data-kini]').forEach(e => { e.dataset.dari = new Date().toISOString().slice(0, 10); });
