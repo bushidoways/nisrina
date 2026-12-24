@@ -1,18 +1,6 @@
-// Dicoba berurutan. Setelah blognya pakai domain sendiri, alamat blogspot mengalihkan ke sana dan kadang ditolak browser,
-// jadi alamat barunya menjadi cadangan.
-const BLOG = ['https://rinanisfatina.blogspot.com', 'https://blog.nisrina.web.id'];
-
-const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
-const akar = document.documentElement, tenang = matchMedia('(prefers-reduced-motion: reduce)');
-const hari = t => Date.parse(t + 'T00:00:00Z') / 864e5;
-const teksTanggal = (h, opsi = { day: 'numeric', month: 'long', year: 'numeric' }) => new Date(h * 864e5).toLocaleDateString('id-ID', { timeZone: 'UTC', ...opsi });
-
-const BULAN = { month: 'long', year: 'numeric' };
-
-/* ---------- warna kepala dan bulan karya mengikuti gulir ---------- */
-const penunjuk = $('.kapan'), kepala = $('.kepala'), menu = $('nav', kepala), lembar = $$('.lembar');
-let bagian = [], tampil = null, tuju = 0, jalan = 0;
-const daftarBagian = () => { bagian = $$('[data-dari]'); };
+// Halaman depan: karya yang bertumpuk, gambar yang membesar, dan dua pintu ke ruang baca.
+const lembar = $$('.lembar');
+let tampil = null, tuju = 0, jalan = 0;
 
 // Lembar saling menumpuk (position: sticky), jadi posisi aslinya dihitung dari tinggi masing-masing.
 function ukur() {
@@ -22,11 +10,6 @@ function ukur() {
     l.awal = y; l.tinggi = l.offsetHeight + parseFloat(getComputedStyle(l).marginTop); y += l.tinggi;
   }
 }
-// Yang teratas adalah yang terakhir di dokumen.
-const diTitik = y => bagian.findLast(b => { const r = b.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
-function warnai(sasaran, el) {
-  for (const v of ['--latar', '--fg']) sasaran.style.setProperty(v, el?.style.getPropertyValue(v) || '');
-}
 function langkah() {
   jalan = 0;
   tampil = tenang.matches || Math.abs(tuju - tampil) < .6 ? tuju : tampil + (tuju - tampil) * .12;
@@ -35,7 +18,7 @@ function langkah() {
 }
 function gulir() {
   const tengah = innerHeight * .55, el = diTitik(tengah);
-  warnai(kepala, diTitik(30)); warnai(menu, matchMedia('(max-width:760px)').matches ? diTitik(innerHeight - 20) : diTitik(30));
+  warnaiKepala();
   if (!el) return;
   const r = el.getBoundingClientRect(), a = hari(el.dataset.dari), b = hari(el.dataset.sampai || el.dataset.dari);
   const maju = el.awal === undefined ? (tengah - r.top) / r.height : (scrollY + tengah - el.awal) / el.tinggi;
@@ -77,40 +60,7 @@ $('#tutup').addEventListener('click', tutup);
 zoom.addEventListener('cancel', e => { e.preventDefault(); tutup(); });
 zoom.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') isi(ke - 1); if (e.key === 'ArrowRight') isi(ke + 1); });
 
-/* ---------- Blogger: apa pun yang Nisrina posting di blog tayang di sini ---------- */
-// Halaman sudah berisi salinan post lama. Kalau Blogger gagal dimuat, salinan itu yang tetap terbaca.
-const buat = (tag, isi = {}, ...anak) => { const e = Object.assign(document.createElement(tag), isi); e.append(...anak); return e; };
-
-// Isi post hanya diambil teks dan gambarnya. HTML dari blog tidak pernah dijalankan.
-function urai(html) {
-  const d = new DOMParser().parseFromString(html.replace(/\s+/g, ' ').replace(/<br\b[^>]*>|<\/(p|div|li|h\d|blockquote|td)>/gi, '\n'), 'text/html');
-  $$('script,style', d).forEach(e => e.remove());
-  return {
-    baris: d.body.textContent.split('\n').map(b => b.trim()),
-    gambar: $$('img', d).map(i => ({ src: (i.getAttribute('src') || '').replace(/^http:/, 'https:'), alt: i.alt })).filter(g => g.src.startsWith('https://')),
-  };
-}
-// Alamat gambar Blogger memuat ukurannya, contohnya /s320/ atau =w640-h480. Ganti untuk meminta ukuran lain.
-const seukuran = (src, n) => src.replace(/\/(s\d+|w\d+-h\d+)[^/]*\/([^/]+)$/, `/s${n}/$2`).replace(/=(s\d+|w\d+)[^=/]*$/, `=s${n}`);
-
-// Label puisi, tulisan, atau karya selalu menang. Tanpa label, jenisnya ditebak dari isinya.
-function jenis(p) {
-  const label = p.label.find(l => ['puisi', 'tulisan', 'karya'].includes(l));
-  if (label && (label !== 'karya' || p.gambar.length)) return label;
-  const isi = p.baris.filter(Boolean), kata = isi.join(' ').split(' ').length;
-  if (p.gambar.length && kata < 60) return 'karya';
-  return kata / isi.length > 9 ? 'tulisan' : 'puisi';   // baris puisi pendek, paragraf panjang
-}
-
-const kapan = t => buat('time', { dateTime: t }, teksTanggal(hari(t)));
-const info = p => buat('p', { className: 'info' }, kapan(p.tanggal), ' ', buat('a', { href: p.alamat }, 'Buka di blog'));
-const sisip = p => p.gambar.map(g => buat('img', { className: 'sisip', loading: 'lazy', src: seukuran(g.src, 1200), alt: g.alt || `Gambar untuk ${p.judul}` }));
-const bait = p => p.baris.join('\n').trim().split(/\n{2,}/).map(b => buat('p', { className: 'bait' }, ...b.split('\n').map(x => buat('span', {}, x))));
-const alinea = p => p.baris.filter(Boolean).map(b => buat('p', {}, b));
-const bertanggal = (el, p) => { el.dataset.dari = p.tanggal; return el; };
-const lipat = (p, isi) => bertanggal(buat('details', { className: 'tulis' }, buat('summary', {}, p.judul), ...sisip(p), ...isi(p), info(p)), p);
-const puisi = p => bertanggal(buat('article', { className: 'puisi' }, buat('h3', {}, p.judul), ...sisip(p), ...bait(p), info(p)), p);
-
+/* ---------- karya baru dari blog ---------- */
 function figur(k) {
   const img = buat('img', { loading: 'lazy', crossOrigin: 'anonymous', width: 640, height: 640, alt: k.alt });
   // Server gambar lama tidak memberi izin lintas situs. Muat ulang tanpa izin itu, hanya efek tintanya yang hilang.
@@ -133,29 +83,18 @@ function lembarBlog(post) {
   }
   dispatchEvent(new Event('lembar-baru'));
 }
-let terisi = false;
-// Zona waktu blognya masih waktu Amerika, jadi tanggalnya dihitung ulang ke WIB.
-const hariWIB = t => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
-function dariBlog(data) {
-  terisi = true;
-  const post = (data?.feed?.entry || []).map(e => ({
-    judul: e.title.$t || 'Tanpa judul', tanggal: hariWIB(e.published.$t), label: (e.category || []).map(c => c.term.toLowerCase()),
-    alamat: (e.link.find(l => l.rel === 'alternate')?.href || BLOG[0]).replace(/^http:/, 'https:'), ...urai(e.content?.$t || e.summary?.$t || ''),
-  })).filter(p => p.alamat.startsWith('https://') && (p.gambar.length || p.baris.some(Boolean)));
-  if (!post.length) return;
-  const per = { puisi: [], tulisan: [], karya: [] }; post.forEach(p => per[jenis(p)].push(p));
-  // Lima puisi terbaru tampil penuh, yang lebih lama dilipat supaya halamannya tidak kepanjangan.
-  if (per.puisi.length) $('#daftar-puisi').replaceChildren(...per.puisi.slice(0, 5).map(puisi), ...per.puisi.slice(5).map(p => lipat(p, bait)));
-  if (per.tulisan.length) $('#daftar-tulisan').replaceChildren(...per.tulisan.map(p => lipat(p, alinea)));
-  if (per.tulisan.some(p => p.baris.join(' ').includes('jajan siomay bandung'))) $('#siomay')?.remove();
-  lembarBlog(per.karya);
-  daftarBagian(); ukur(); gulir();
+/* ---------- pintu ke ruang puisi dan ruang tulisan: isinya selalu yang terbaru ---------- */
+function pintu(id, p, cuplik) {
+  const el = $('#' + id);
+  el.dataset.dari = p.tanggal; $('h3', el).textContent = p.judul; $('.cuplik', el).replaceChildren(...cuplik(p));
 }
-function ambil([asal, ...sisa]) {
-  if (!asal) return;
-  const s = buat('script', { async: true, src: asal + '/feeds/posts/default?alt=json-in-script&callback=dariBlog&max-results=150' });
-  s.onerror = () => ambil(sisa); s.onload = () => { if (!terisi) ambil(sisa); };
-  document.head.append(s);
+const singkat = t => { const k = t.split(' '); return k.length > 42 ? k.slice(0, 42).join(' ') + ' …' : t; };
+function saatBlog(per) {
+  lembarBlog(per.karya);
+  if (per.puisi.length) pintu('puisi', per.puisi[0], p => [buat('p', { className: 'bait' }, ...p.baris.filter(Boolean).slice(0, 4).map(b => buat('span', {}, b)))]);
+  // Cerita siomay (5 Desember 2026) hanya ada di Instagram, jadi tetap di pintu sampai ada tulisan yang lebih baru.
+  if (per.tulisan[0]?.tanggal > '2026-12-05') pintu('tulisan', per.tulisan[0], p => [buat('p', {}, singkat(p.baris.filter(Boolean).slice(0, 3).join(' ')))]);
+  daftarBagian(); ukur(); gulir();
 }
 ambil(BLOG);
 

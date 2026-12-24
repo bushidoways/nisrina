@@ -1,50 +1,6 @@
-// Gerak: daun yang bisa disentuh, tepi tinta, warna yang merembes, tombol magnet, dan coretan.
+// Gerak halaman depan: daun yang bisa disentuh, tepi tinta, warna yang merembes, dan coretan.
 // Semua di berkas ini tambahan. Kalau gagal atau pengunjung memilih gerak minimal, halamannya tetap utuh.
 (() => {
-const minim = tenang.matches, halus = matchMedia('(pointer: fine)').matches;
-const jepit = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-
-/* ---------- satu putaran untuk semua gerak, berhenti kalau tidak ada yang bergerak ---------- */
-const kerja = new Set(); let lalu = 0, putaran = 0;
-function putar(t) {
-  const dt = jepit((t - lalu) / 1000, .001, .033); lalu = t;
-  for (const f of kerja) if (f(dt) === false) kerja.delete(f);
-  putaran = kerja.size ? requestAnimationFrame(putar) : 0;
-}
-function gerakkan(f) { kerja.add(f); if (!putaran) { lalu = performance.now(); putaran = requestAnimationFrame(putar); } }
-// Pegas: kecepatan ikut terbawa, jadi arahnya bisa berubah di tengah jalan tanpa patah.
-function pegas(s, tuju, dt, k = 180, c = 14) { s.v += (k * (tuju - s.x) - c * s.v) * dt; s.x += s.v * dt; }
-const diam = (s, tuju = 0, e = .05) => Math.abs(s.x - tuju) < e && Math.abs(s.v) < e;
-
-/* ---------- tombol magnet ---------- */
-if (halus && !minim) {
-  const magnet = $$('[data-magnet]').map(el => ({ el, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, tx: 0, ty: 0 }));
-  const tarik = dt => {
-    let hidup = false;
-    for (const m of magnet) {
-      if (!m.tx && !m.ty && diam(m.x) && diam(m.y)) { if (m.x.x) { m.x.x = m.y.x = 0; m.el.style.cssText = ''; } continue; }
-      hidup = true; pegas(m.x, m.tx, dt); pegas(m.y, m.ty, dt);
-      const laju = Math.hypot(m.x.v, m.y.v), regang = jepit(laju / 2600, 0, .16), arah = Math.atan2(m.y.v, m.x.v);
-      m.el.style.setProperty('--gx', m.x.x + 'px'); m.el.style.setProperty('--gy', m.y.x + 'px');
-      m.el.style.setProperty('--regang', `rotate(${arah}rad) scale(${1 + regang},${1 - regang}) rotate(${-arah}rad)`);
-    }
-    return hidup;
-  };
-  addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    for (const m of magnet) {
-      const r = m.el.getBoundingClientRect(); if (!r.width) { m.tx = m.ty = 0; continue; }
-      const dx = e.clientX - (r.left + r.width / 2 - m.x.x), dy = e.clientY - (r.top + r.height / 2 - m.y.x);
-      const kena = Math.abs(dx) < r.width / 2 + 44 && Math.abs(dy) < r.height / 2 + 44;
-      // Tarikannya makin berat di ujung, supaya tombol tidak menutupi teks di sebelahnya.
-      const batas = Math.min(18, r.width * .11), lunak = d => batas * Math.tanh(d * .36 / batas);
-      m.tx = kena ? lunak(dx) : 0; m.ty = kena ? lunak(dy) : 0;
-    }
-    gerakkan(tarik);
-  }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => { magnet.forEach(m => { m.tx = m.ty = 0; }); gerakkan(tarik); });
-}
-
 /* ---------- coretan di kotak huruf yang masih kosong ---------- */
 if (halus) {
   const ket = $('.coret'), hapus = $('#hapus'), kanvas = [];

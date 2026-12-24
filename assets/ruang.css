@@ -1,0 +1,102 @@
+/* Ruang puisi dan ruang tulisan. Paletnya dari buletin cetak: satu edisi, satu warna kertas, satu tinta.
+   --latar kertas, --fg tinta, --titik warna cetakan kedua yang sedikit meleset. Ketiganya diisi ruang.js. */
+@property --titik{syntax:"<color>";inherits:true;initial-value:#ff9a6b}
+main{--latar:#ecdfc6;--fg:#23281f;--titik:#ff9a6b}
+.kepala a[aria-current]{text-decoration:underline;text-decoration-thickness:2px}
+
+/* halaman muka ruang: judul besar dan daftar isi. Menyentuh satu judul mengganti seluruh kertasnya. */
+.depan{min-height:100svh;display:grid;align-content:space-between;gap:2rem;padding:calc(var(--kepala) + 1rem) var(--tepi) calc(var(--tepian) + 2rem);background:var(--latar);color:var(--fg);transition:--latar .5s,--fg .35s,--titik .5s}
+.depan h1{font-size:min(33vw,56svh);line-height:.8;letter-spacing:-.055em;margin-left:-.045em}
+[data-jenis=tulisan] .depan h1{font-size:min(30vw,56svh)}
+.depan>div>p{margin-top:1.5rem;max-width:36ch;text-wrap:balance}
+.indeks li{border-top:2px solid var(--fg)}
+.indeks a{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto;align-items:baseline;gap:.25rem 1rem;padding:.7rem 0;text-decoration:none}
+.indeks b{font-weight:300;font-size:clamp(1.5rem,3.1vw,2.75rem);line-height:1.1;letter-spacing:-.015em;transition:translate .5s var(--kenyal)}
+.indeks a:hover b,.indeks a:focus-visible b{translate:.35em 0}
+
+/* selembar kertas sobek. Lapisan ::before adalah serat putih di tepi sobekannya. */
+.jangkar{display:block;scroll-margin-top:calc(-1*var(--kepala))}
+#isi{display:flow-root}
+.kertas{position:sticky;top:min(0px,calc(100svh - var(--t,100svh)));isolation:isolate;min-height:calc(100svh + var(--tepian));margin-top:calc(-1*var(--tepian));padding:calc(var(--tepian) + var(--kepala) + 1.5rem) var(--tepi) calc(var(--tepian) + 2rem);color:var(--fg);transform-origin:50% 0}
+.kertas::before,.kertas::after{content:"";position:absolute;inset:0;z-index:-1}
+.kertas::before{background:color-mix(in srgb,var(--latar) 35%,#fff);clip-path:var(--serat,none)}
+.kertas::after{background:var(--latar);clip-path:var(--sobek,none)}
+.kertas h2{font-size:clamp(2.6rem,7.4vw,7.5rem);line-height:.98;max-width:14em}
+.edisi time{display:block}
+.aksi{display:flex;flex-wrap:wrap;gap:.75rem}
+.kertas .tombol:hover{color:var(--fg)}
+.kertas .tombol:hover::before{background:var(--titik)}
+.kertas .sisip{margin:0 0 2rem}
+
+/* cetakan kedua yang meleset, ikut bergeser sedikit bersama kursor */
+.cap{text-shadow:calc(.04em + var(--rx,0)*.05em) calc(.035em + var(--ry,0)*.05em) 0 var(--titik)}
+
+/* puisi: satu puisi satu layar, lega */
+[data-jenis=puisi] .kertas{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-template-rows:auto 1fr auto;gap:clamp(2rem,7svh,5rem) 2rem}
+[data-jenis=puisi] .kertas h2{grid-column:1/-1}
+[data-jenis=puisi] .aksi{grid-column:2}
+[data-jenis=puisi] .bait{margin-top:0;font-size:clamp(1.35rem,2.1vw,2rem)}
+[data-jenis=puisi] .bait+.bait{margin-top:1.5em}
+[data-jenis=puisi] .bait span{--dari:color-mix(in srgb,var(--fg) 82%,var(--latar))}
+
+/* tulisan: kepala berwarna, isinya di kertas koran */
+[data-jenis=tulisan] .kertas{padding-inline:0;padding-bottom:0;display:flex;flex-direction:column;view-timeline-name:--baca}
+[data-jenis=tulisan] .kertas>h2{padding:0 var(--tepi) clamp(1.5rem,5svh,3rem)}
+.koran{flex:1;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:2rem;padding:2rem var(--tepi) calc(var(--tepian) + 4rem);background:#f3f1e6;color:#23281f}
+.koran .samping{position:sticky;top:calc(var(--kepala) + 2rem);align-self:start;display:grid;gap:1.5rem;justify-items:start}
+.koran .naskah{position:relative;max-width:62ch;font-size:clamp(1.125rem,1.05rem + .3vw,1.35rem);line-height:1.65}
+.koran .naskah p+p{margin-top:1.05em}
+.koran .naskah>p:first-of-type::first-letter{float:left;font-size:3.1em;line-height:.8;padding:.06em .08em 0 0;color:var(--tinta)}
+@supports(initial-letter:3) or (-webkit-initial-letter:3){
+  .koran .naskah>p:first-of-type::first-letter{float:none;font-size:inherit;line-height:inherit;padding:0;margin-right:.35em;-webkit-initial-letter:3;initial-letter:3}
+}
+.koran .tombol{color:var(--kertas)}
+.koran .tombol::before{background:var(--tinta)}
+.koran .tombol:hover{color:var(--tinta)}
+/* garis tinta yang memanjang sejauh bacaan */
+.garis{position:absolute;left:-1.25rem;top:0;bottom:0;width:4px;background:var(--tinta);transform-origin:0 0}
+
+/* kartu bagikan */
+.kartu{margin:auto;width:min(60rem,calc(100% - 1.5rem));height:fit-content;max-height:calc(100dvh - 1.5rem);padding:clamp(1rem,2.6vw,2rem);overflow:auto;background:var(--latar);color:var(--fg)}
+.kartu[open]{display:grid;grid-template:none/minmax(0,1fr) minmax(0,1fr);gap:1.5rem 2.5rem;align-items:center}
+.kartu::backdrop{background:rgb(0 0 0/.55)}
+.kartu canvas{display:block;width:min(100%,calc((100dvh - 7rem)*.8));height:auto;margin:auto}
+.kartu h2{font-size:clamp(2rem,4.2vw,3.4rem)}
+.pilih{display:flex;align-items:center;gap:1rem;margin-top:1.5rem}
+.pilih .tombol{width:48px;padding:0;font-size:1.5rem}
+.pilih .tombol:disabled{opacity:.35;cursor:default}
+.jalan{display:grid;gap:.6rem;margin:1.5rem 0 .75rem}
+dialog.kartu .tombol:hover{color:var(--fg)}
+dialog.kartu .tombol:hover::before{background:var(--titik)}
+.tutup{width:100%;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:.2em}
+@media(max-width:700px){
+  .kartu[open]{grid-template-columns:minmax(0,1fr);gap:1rem}
+  .kartu canvas{width:min(100%,46dvh*.8)}
+  .kartu h2{display:none}
+  .pilih{justify-content:space-between;margin:0}
+  .jalan{grid-template-columns:1fr 1fr;margin:1rem 0 .25rem}
+  .jalan .tombol{padding-inline:.6rem}
+  .jalan>:first-child:nth-last-child(odd){grid-column:1/-1}
+}
+
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
+  .kertas{animation:taruh linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+  .garis{animation:garis linear both;animation-timeline:--baca;animation-range:contain 0% contain 100%}
+}}
+@keyframes taruh{from{rotate:var(--miring,0deg)}to{rotate:0deg}}
+@keyframes garis{from{scale:1 0}to{scale:1 1}}
+
+@media(max-width:760px){
+  .depan{padding-bottom:calc(var(--tepian) + 4.5rem)}
+  .depan h1{font-size:min(36vw,40svh)}
+  [data-jenis=tulisan] .depan h1{font-size:min(27.5vw,40svh)}
+  .indeks a{grid-template-columns:3.5rem minmax(0,1fr)}
+  .indeks time{grid-column:2}
+  .kertas{padding-bottom:calc(var(--tepian) + 5rem)}
+  [data-jenis=puisi] .kertas{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:1.75rem}
+  [data-jenis=puisi] .aksi{grid-column:1}
+  .koran{grid-template-columns:minmax(0,1fr);padding-bottom:calc(var(--tepian) + 6rem)}
+  .koran .samping{position:static}
+  .koran .naskah{padding-left:1rem}
+  .garis{left:0}
+}

@@ -23,7 +23,7 @@ h2,.lembar h3{font-size:clamp(2.5rem,6.4vw,6rem)}
 .lewati:focus{top:.5rem}
 
 .kepala,.kepala nav{color:var(--fg);transition:--latar .25s,--fg .2s}
-.kepala{position:fixed;z-index:10;inset:0 0 auto;height:var(--kepala);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-inline:var(--tepi);background:var(--latar)}
+.kepala{position:fixed;z-index:10;inset:0 0 auto;height:var(--kepala);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-inline:var(--tepi);background:var(--lapis,none) var(--latar)}
 .kepala a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 .kepala a:hover{text-decoration:underline}
 .kepala nav ul{display:flex;gap:clamp(1rem,2.4vw,2.25rem)}
@@ -83,27 +83,46 @@ figcaption time{font-variant-numeric:tabular-nums}
 .abjad .hitam,.abjad .hitam:hover{background:#000;padding:0}
 .abjad .hitam img{object-fit:cover}
 
-/* puisi dan tulisan */
-.baca{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:0 2rem;padding:12svh var(--tepi)}
-.baca>h2{position:sticky;top:calc(var(--kepala) + 1rem);align-self:start}
-.puisi{min-height:92svh;padding-bottom:16svh}
-.puisi h3,.tulis h3,.tulis summary{font-size:clamp(1.6rem,2.7vw,2.5rem);line-height:1.15;letter-spacing:-.01em;font-weight:400}
+/* cetakan kedua yang sedikit meleset, seperti buletin dua warna */
+.cap{text-shadow:.04em .035em 0 var(--titik,transparent)}
+
+/* dua pintu ke ruang baca. Disentuh, kertasnya terangkat dan memperlihatkan kertas di bawahnya. */
+.pintu-pintu{display:grid;grid-template-columns:1fr 1fr;overflow:clip}
+.pintu{position:relative;isolation:isolate;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:2.5rem;padding:calc(var(--kepala) + 2.5rem) var(--tepi) 3rem;color:var(--fg)}
+.pintu::before,.pintu::after{content:"";position:absolute;inset:0;z-index:-1}
+.pintu::before{background:var(--titik)}
+.pintu::after{background:var(--latar);transform-origin:0 100%;transition:rotate .8s var(--kenyal),translate .8s var(--kenyal)}
+.pintu:hover::after,.pintu:focus-within::after{rotate:-2deg;translate:0 -.6rem}
+.pintu+.pintu::after{transform-origin:100% 100%}
+.pintu+.pintu:hover::after,.pintu+.pintu:focus-within::after{rotate:2deg}
+.pintu h2{font-size:clamp(4rem,12.5vw,13rem);line-height:.85;letter-spacing:-.05em}
+.pintu h3{font-size:clamp(1.6rem,2.7vw,2.5rem);line-height:1.15;font-weight:400;margin-bottom:1rem}
+.cuplik{max-width:44ch}
+.cuplik .bait{margin:0;font-size:inherit;font-weight:400}
+.pintu .tombol:hover{color:var(--fg)}
+.pintu .tombol:hover::before{background:var(--titik)}
+
+/* puisi: tiap baris menebal saat sampai di tengah layar */
 .bait{margin-top:2rem;font-size:clamp(1.25rem,1.9vw,1.75rem);line-height:1.55;font-weight:300}
 .bait span{display:block;padding-left:1.5em;text-indent:-1.5em}
-.info{margin-top:2rem}
 .sisip{margin-top:2rem;width:auto;max-height:80svh}
-/* baris puisi menebal saat sampai di tengah layar */
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
-  .bait span{animation:baca linear both;animation-timeline:view();animation-range:cover 12% cover 48%}
-  @keyframes baca{from{color:#696c75;translate:1.2em}to{color:var(--fg);translate:0}}
+  .naskah .bait span{animation:baca linear both;animation-timeline:view();animation-range:cover 8% cover 42%}
+  @keyframes baca{from{color:var(--dari);translate:1.2em}to{color:var(--fg);translate:0}}
 }}
-.tulis{max-width:62ch;margin-bottom:5rem}
-.tulis p{margin-top:1.1em}
-.tulis summary{cursor:pointer;padding-block:.4rem;list-style-position:outside;margin-left:1.1em}
-.tulis summary::marker{font-size:.7em}
-.lain{grid-column:2}
 
-.tentang{padding:12svh var(--tepi) 6rem;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:2rem}
+/* pindah ruang: halaman baru naik seperti tinta tumpah */
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto;types:ruang}
+  html:active-view-transition-type(ruang)::view-transition-old(root){animation:none}
+  html:active-view-transition-type(ruang)::view-transition-new(root){animation:tumpah .95s cubic-bezier(.65,0,.15,1) both}
+}
+@keyframes tumpah{
+  from{clip-path:polygon(0 108%,9% 104%,20% 109%,31% 103%,43% 107%,55% 102%,66% 108%,78% 103%,89% 107%,100% 103%,100% 112%,0 112%)}
+  to{clip-path:polygon(0 -6%,9% -14%,20% -5%,31% -16%,43% -7%,55% -15%,66% -4%,78% -13%,89% -6%,100% -12%,100% 112%,0 112%)}
+}
+
+.tentang{background:#e9ebf0;padding:12svh var(--tepi) 6rem;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:2rem}
 .tentang blockquote{font-size:clamp(1.8rem,3.6vw,3.5rem);line-height:1.15;font-weight:300;letter-spacing:-.015em;text-wrap:balance;margin-bottom:2.5rem}
 .tentang p{max-width:58ch;margin-bottom:1.1em}
 .tentang ul{display:flex;flex-wrap:wrap;gap:1rem;margin-top:2rem}
@@ -137,10 +156,10 @@ dialog figure{overflow:clip}
   .tiga figure:first-child{grid-column:1/-1}
   .tiga figure:first-child figcaption{padding-bottom:1.75rem}
   .abjad ol{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .baca,.tentang{grid-template-columns:minmax(0,1fr)}
-  .baca>h2{position:static;margin-bottom:2.5rem}
-  .puisi{min-height:0;padding-bottom:20svh}
-  .lain{grid-column:1}
+  .tentang,.pintu-pintu{grid-template-columns:minmax(0,1fr)}
+  .pintu{min-height:86svh}
+  .pintu h2{font-size:clamp(4rem,24vw,9rem)}
+  .kepala,.kepala nav{--lapis:none!important}
   .kendali{gap:.4rem;padding-inline:.6rem}
   .kendali div{gap:.4rem}
   .kendali .tombol{padding-inline:.85rem}
