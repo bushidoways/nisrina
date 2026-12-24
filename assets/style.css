@@ -131,11 +131,8 @@ dialog figure{overflow:clip}
   .kepala nav{position:fixed;inset:auto 0 0;background:var(--latar);padding:0 var(--tepi) env(safe-area-inset-bottom)}
   .kepala nav ul{justify-content:space-between;gap:.25rem}
   body{padding-bottom:3.25rem}
-  .sampul{grid-template-columns:1fr;align-content:space-between;padding-bottom:4.5rem}
-  .sampul h1{font-size:clamp(3.2rem,18vw,7rem)}
-  .daun{height:auto;width:min(66vw,38svh);justify-self:end;margin:0 -2vw 0 0}
   .ajak{gap:1rem;margin-top:1rem}
-  .bulan{width:8rem;padding:1rem;line-height:1.15}
+  .bulan{width:8rem;padding:.6rem;line-height:1.15}
   .tiga{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tiga figure:first-child{grid-column:1/-1}
   .tiga figure:first-child figcaption{padding-bottom:1.75rem}
@@ -149,5 +146,12 @@ dialog figure{overflow:clip}
   .kendali .tombol{padding-inline:.85rem}
   #zoom figure{grid-template-columns:minmax(0,1fr);align-content:start;overflow:auto}
   #zoom img{width:100%;height:auto;max-width:none;max-height:68svh}
+}
+/* Ponsel tegak: teks di bawah, daun utuh menggantung dari atas di sebelah baris "Hallo,".
+   --sisa adalah tinggi dari kepala sampai baris kedua judul. Kalau layarnya cukup tinggi, daun membesar di atas judul. */
+@media(max-width:760px) and (orientation:portrait){
+  .sampul{--huruf:max(3.2rem,18vw);--sisa:calc(100svh - var(--kepala) - 13.75rem - 1.8*var(--huruf));grid-template-columns:minmax(0,1fr);align-content:end;padding-bottom:4.5rem}
+  .sampul h1{font-size:var(--huruf)}
+  .daun{position:absolute;top:calc(var(--kepala) + .25rem);right:var(--tepi);margin:0;height:max(7rem,min(var(--sisa),(57vw - 2.5rem)/.642),var(--sisa) - .9*var(--huruf))}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
